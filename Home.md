@@ -17,8 +17,12 @@ Welcome to the official documentation wiki for **CareerPilot AI** — a portfoli
 | [System Artefact Diagrams](System-Artefact-Diagrams) | Use Case, Domain Model, System Sequence Diagrams (SSDs), State Machines, and Onboarding Flow. |
 | [Architecture Diagrams](Architecture-Diagrams) | System Architecture, MariaDB/Prisma ERD, Backend Class/Interface Diagram, Detailed Sequence Diagrams, and Deployment/CI. |
 | [API & Database Specification](API-and-Database-Specification) | REST API endpoints, response envelopes, i18n error codes, and relational ownership rules. |
+| [AI Prompting & Scoring Spec](AI-Prompting-and-Scoring-Specification) | Deterministic 6-factor `MatchScoringEngine`, Gemini Zod output schemas, PII redaction, and guardrails. |
 | [Mockups & Design System](Mockups-and-Design-System) | **Sapphire Obsidian** design tokens, typography, Figma link, and full desktop/mobile mockup gallery. |
-| [Security, Privacy, Testing & Roadmap](Security-Privacy-Testing-and-Roadmap) | Security controls, Responsible AI, Quebec Law 25, Vitest strategy, Docker/IIS deployment, and 3-phase roadmap. |
+| [Security, Privacy, Testing & Roadmap](Security-Privacy-Testing-and-Roadmap) | Security controls, Responsible AI, Quebec Law 25, Vitest strategy, Windows Server 2022/IIS CI/CD, and 3-phase roadmap. |
+| [Local Development & Setup Guide](Local-Development-and-Setup-Guide) | Prerequisites, workspace structure, `.env` reference, database migrations, and Vitest commands. |
+| [Windows Server 2022 Deployment Runbook](Windows-Server-2022-Deployment-Runbook) | Home server setup: IIS `URL Rewrite`/ARR, `win-acme` HTTPS, self-hosted GitHub Actions runner, backups & firewall. |
+| [Git Workflow & Coding Conventions](Git-Workflow-and-Coding-Conventions) | Branching strategy, Conventional Commits, and PR review checklist (zero hardcoding, pluggable, i18n, theming). |
 
 ---
 
