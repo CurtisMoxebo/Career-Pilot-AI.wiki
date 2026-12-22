@@ -34,6 +34,15 @@ All automated tests run via **Vitest** with seeded test data, isolated external 
 | **AI Contract Tests** | Mocked `IAIProvider` testing valid structured JSON responses, malformed payloads, schema validation failures, timeouts, and retry/error handling. |
 | **Frontend Tests** | Reusable UI components, form validation, i18n/theme providers, and core user flows with Vitest + DOM testing library. |
 
+### Code Coverage Standard (`@vitest/coverage-v8`)
+- **Unified Provider:** Both frontend (`jsdom`) and backend (`node`) use `@vitest/coverage-v8` with `text`, `html`, `lcov`, and `json-summary` reporters.
+- **Enforced CI Thresholds (`vitest.config.ts`):**
+  - `packages/shared`: **90%** lines/statements, **85%** branches
+  - `apps/api` (Backend): **80%** lines/statements, **75%** branches
+  - `apps/web` (Frontend): **75%–80%** lines/statements, **70%** branches
+- **Exclusions:** Generated Prisma files (`prisma/generated/**`), type-only files (`**/*.d.ts`), barrel re-exports (`**/index.ts`), entry bootstraps (`src/main.tsx`, `src/server.ts`), test fixtures/mocks, and config files.
+- **CI Reporting:** GitHub Actions runs `npm run test:coverage`, blocks merge if thresholds fail, posts a summary table in the Job Summary/PR, and uploads the `lcov`/HTML report as a CI artifact.
+
 ---
 
 ## 3. Deployment & DevOps (Windows Server 2022 Home Server + CI/CD)

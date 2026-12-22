@@ -124,6 +124,9 @@ npm run lint
 # Run Vitest unit, service, mocked AI contract, and frontend tests (no live Gemini key required)
 npm run test
 
+# Run Vitest with V8 code coverage (generates terminal table + HTML/LCOV reports)
+npm run test:coverage
+
 # Run API & MariaDB integration tests against isolated test database
 npm run test:integration
 ```

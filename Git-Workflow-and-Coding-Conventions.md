@@ -49,6 +49,6 @@ Before merging any change into `main`, verify:
    - Every private DB query scopes by `userId`.
    - Every request body/query is validated with a shared Zod schema.
    - No secrets, tokens, or raw resume text logged via `ILogger`.
-5. **Automated Tests & CI Green:**
+5. **Automated Tests, Code Coverage & CI Green:**
    - New business logic, state transitions, and API endpoints include Vitest coverage.
-   - `npm run lint`, `npm run typecheck`, and `npm run test` pass cleanly with mocked external services.
+   - `npm run lint`, `npm run typecheck`, and `npm run test:coverage` pass cleanly and meet workspace coverage thresholds (`packages/shared` ≥ 90%, `apps/api` ≥ 80%, `apps/web` ≥ 75%).
