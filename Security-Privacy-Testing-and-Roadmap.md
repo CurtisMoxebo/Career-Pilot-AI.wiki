@@ -36,14 +36,17 @@ All automated tests run via **Vitest** with seeded test data, isolated external 
 
 ---
 
-## 3. Deployment & DevOps
+## 3. Deployment & DevOps (Windows Server 2022 Home Server + CI/CD)
 
-- **Containerization:** Separate Docker images for the React frontend (static build / Nginx) and Node.js/Express API, connecting to a managed or separately hosted MariaDB instance and persistent private file volume.
-- **CI/CD (GitHub Actions):** On every push and pull request: `npm ci` → lint & TypeScript type-check → Vitest unit/service/AI-contract/frontend tests → Vitest DB/API integration tests (test MariaDB) → production asset build → Docker image build.
-- **Supported Hosting Targets:**
-  - Cloud container platforms, **or**
-  - **Windows Server 2022** using **IIS as a reverse proxy** in front of the Node.js API (`/api/*`) and React frontend (`/`).
-- **Production Hardening Checklist:** HTTPS/TLS termination, firewall rules, automated MariaDB backups, daily log rotation, monitoring, and secure secrets management.
+- **Hosting Environment:** Hosted on a **local Windows Server 2022 home server** using **IIS** (`URL Rewrite` + `Application Request Routing`) as a reverse proxy:
+  - `/` serves the compiled React + Tailwind SPA static build.
+  - `/api/*` proxies to the local Node.js + Express + Prisma API (bound strictly to `localhost`, managed as a Windows Service / PM2 / Docker service).
+  - **MariaDB** runs locally on the server (bound to `localhost`, never publicly exposed) with automated scheduled backups.
+  - **Private Resume Storage** resides in a restricted NTFS folder outside the IIS web root.
+- **CI/CD Pipeline (GitHub Actions):**
+  - **CI (GitHub-hosted runner on every PR & push):** `npm ci` → lint & TypeScript type-check → Vitest unit, service, mocked AI contract, and frontend tests → Vitest DB/API integration tests (against an isolated test MariaDB service) → build production frontend & backend bundles.
+  - **CD (Self-hosted GitHub Actions runner on Windows Server 2022 on merge to `main`):** Pulls verified build artifacts, runs `prisma migrate deploy`, updates the IIS frontend directory, restarts the Node.js API service, and runs a post-deploy health check—requiring **no open SSH/WinRM/RDP ports** on the home router.
+- **Production Hardening Checklist:** HTTPS/TLS termination (`win-acme` / Let's Encrypt in IIS), Windows Defender Firewall rules (only port `443` exposed), scheduled MariaDB backups, daily JSON log rotation, health monitoring, and server-side environment secrets.
 
 ---
 

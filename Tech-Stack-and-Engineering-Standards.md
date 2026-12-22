@@ -13,7 +13,7 @@
 | **Authentication** | JWT + Refresh Rotation + OAuth 2.0 | Email/password + pluggable **Google** and **GitHub** sign-in |
 | **API Docs** | OpenAPI / Swagger | Machine-readable REST contract and interactive API explorer |
 | **Testing** | Vitest | Unit, service, API, isolated test-MariaDB integration, mocked AI contract, and frontend DOM tests |
-| **Delivery** | Docker + GitHub Actions | Repeatable CI checks, containerized builds, and Cloud or Windows Server 2022 + IIS deployment |
+| **Delivery & Hosting** | GitHub Actions CI/CD + Windows Server 2022 + IIS | Automated CI checks & CD deployment via self-hosted runner to local Windows Server 2022 home server (IIS reverse proxy) |
 
 > **Scope Note:** This version uses **Google Gemini** exclusively through its hosted API via a backend provider interface (`IAIProvider`). Local AI runtimes and dedicated vector database infrastructure are intentionally excluded from the MVP.
 
@@ -57,4 +57,4 @@ Every external or swappable concern is isolated behind a clean TypeScript interf
 ### 2.5 Structured Backend Logging & Observability
 - All HTTP requests receive a correlation `requestId` and log method, route, status code, duration, and user ID via `ILogger`.
 - Strict automatic redaction prevents passwords, cookies, `Authorization` headers, tokens, API keys, and raw resume text from ever appearing in logs (supporting security & Law 25).
-- Production supports configurable log levels and daily log rotation / retention (Windows Server 2022 + IIS) or structured JSON `stdout` streams (Docker/cloud).
+- Production on **Windows Server 2022** uses configurable log levels and daily rotating JSON log files with retention limits (swappable via `ILogger`).

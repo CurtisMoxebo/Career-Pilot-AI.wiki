@@ -60,6 +60,6 @@ This page documents the key architectural decisions shaping **CareerPilot AI**, 
 - **Decision:** Route all HTTP request, error, AI latency/retry, and task logs through a pluggable `ILogger` (structured JSON) with automatic secret/PII redaction and production log rotation.
 - **Rationale:** Enables reliable debugging and auditability without leaking sensitive user data or API credentials.
 
-### ADR-15: Repeatable Vitest Suite & Containerized CI/CD
-- **Decision:** Standardize on Vitest across unit, service, API, isolated test-MariaDB integration, mocked AI contract, and frontend tests; automate lint/type-check/test/build in GitHub Actions; containerize frontend and backend with Docker for deployment to Cloud or Windows Server 2022 + IIS reverse proxy.
-- **Rationale:** Guarantees deterministic, zero-cost CI runs without depending on live Gemini API responses.
+### ADR-15: Repeatable Vitest Suite & Windows Server 2022 Home Server CI/CD
+- **Decision:** Standardize on Vitest across unit, service, API, isolated test-MariaDB integration, mocked AI contract, and frontend tests; automate lint/type-check/test/build in GitHub Actions and deploy via a **self-hosted GitHub Actions runner** to the local **Windows Server 2022 home server** behind an **IIS reverse proxy** (with Docker available for local/CI parity).
+- **Rationale:** Guarantees deterministic, zero-cost CI runs without depending on live Gemini API calls, while enabling fully automated deployments to the local Windows Server 2022 home server without exposing SSH/RDP ports to the public internet.

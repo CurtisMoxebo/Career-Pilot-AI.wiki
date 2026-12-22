@@ -5,7 +5,7 @@ This page consolidates all software architecture diagrams for **CareerPilot AI**
 2. Database Entity-Relationship Diagram (MariaDB + Prisma)
 3. Backend Class & Interface Diagram
 4. Detailed Architecture Sequence Diagrams
-5. Deployment & CI/CD Pipeline Diagram
+5. Deployment & CI/CD Pipeline Diagram (Windows Server 2022 Home Server + IIS)
 
 ---
 ## System Architecture Diagram â€” CareerPilot AI
@@ -964,7 +964,7 @@ sequenceDiagram
 
 ## Deployment & CI/CD Architecture Diagram â€” CareerPilot AI
 
-This diagram illustrates the automated CI/CD pipeline (GitHub Actions + Vitest + Docker) and the two supported production deployment topologies: **Cloud Container Platform** or **Windows Server 2022 with IIS Reverse Proxy**.
+This diagram illustrates the automated **GitHub Actions CI/CD** pipeline and the production hosting topology on a **local Windows Server 2022 home server** using **IIS as a reverse proxy** (with a self-hosted GitHub Actions runner so no SSH/RDP ports need to be exposed to the internet).
 
 ```mermaid
 flowchart TB
@@ -972,60 +972,73 @@ flowchart TB
         Git["GitHub Repository (Career-Pilot-AI)"]
     end
 
-    subgraph CI["GitHub Actions CI/CD Pipeline"]
+    subgraph CI["GitHub Actions CI Pipeline (GitHub-Hosted Runner)"]
         Install["Install Dependencies (npm ci)"]
         LintType["Lint & TypeScript Type Check"]
         UnitTest["Run Vitest (Unit, Service, Mocked AI, Frontend)"]
         DBTest["Run Vitest DB & API Integration Tests (Test MariaDB)"]
-        Build["Build Frontend & Backend Assets"]
-        DockerBuild["Build & Publish Docker Images"]
+        Build["Build Frontend Static Assets & Backend Bundle"]
 
-        Install --> LintType --> UnitTest --> DBTest --> Build --> DockerBuild
+        Install --> LintType --> UnitTest --> DBTest --> Build
     end
 
-    subgraph Prod["Production Environment (Cloud or Windows Server 2022)"]
-        HTTPS["HTTPS / TLS Termination & Firewall"]
-
-        subgraph Proxy["Reverse Proxy (IIS on Windows Server 2022 or Cloud Ingress)"]
-            IIS["Reverse Proxy Routing (/ -> Frontend, /api -> Node API)"]
+    subgraph HomeServer["Local Home Server â€” Windows Server 2022"]
+        subgraph CD["Automated CD (Self-Hosted GitHub Actions Runner)"]
+            Deploy["Pull Release Artifact -> Prisma Migrate -> Deploy Frontend & Restart API Service"]
         end
 
-        subgraph Containers["Containerized Application Services"]
-            FE_Container["Frontend Container (React Static Build / Nginx)"]
-            API_Container["Backend API Container (Node.js + Express + Prisma)"]
+        subgraph Network["Network & Security Perimeter"]
+            Firewall["Windows Defender Firewall (Only HTTPS 443 Exposed)"]
+            TLS["HTTPS / TLS Certificate (IIS + win-acme / Let's Encrypt)"]
         end
 
-        subgraph Persistence["Managed / Persistent Storage"]
-            MariaDB[("Managed / Hosted MariaDB + Automated Backups")]
-            PrivateVol[("Persistent Private Volume (Uploaded Resumes)")]
-            Secrets["Secrets Manager / Environment Variables"]
+        subgraph IIS["IIS Reverse Proxy (URL Rewrite + ARR)"]
+            IISRouter["Static SPA (/) & Reverse Proxy (/api/* -> localhost:API_PORT)"]
+        end
+
+        subgraph AppHost["Application Services (Windows Service / PM2 / Docker)"]
+            FE_Static["React + Tailwind Static Build (IIS Site Root)"]
+            API_Proc["Node.js + Express + Prisma REST API (localhost only)"]
+        end
+
+        subgraph Persistence["Local Server Data & Storage"]
+            MariaDB[("MariaDB Service (localhost) + Scheduled Backups")]
+            PrivateFS[("Private NTFS Storage Folder (Uploaded Resumes â€” Outside IIS Web Root)")]
+            Secrets["Environment Variables / Secure Server Secrets"]
         end
 
         subgraph Ops["Observability & Maintenance"]
-            Logs["Log Rotation & Monitoring"]
+            Logs["Daily Rotating JSON Logs (ILogger) & Health Monitoring"]
         end
     end
 
     subgraph External["External APIs"]
         Gemini["Google Gemini API"]
+        OAuth["Google & GitHub OAuth"]
+        SMTP["Email / SMTP Provider"]
     end
 
     Git -- "Push / Pull Request" --> Install
-    DockerBuild -- "Deploy Release Artifacts" --> Containers
+    Build -- "CI Passed (main branch)" --> Deploy
+    Deploy --> FE_Static
+    Deploy --> API_Proc
+    Deploy -- "prisma migrate deploy" --> MariaDB
 
-    HTTPS --> IIS
-    IIS -- "Static SPA Requests" --> FE_Container
-    IIS -- "/api/* Requests" --> API_Container
+    Firewall --> TLS --> IISRouter
+    IISRouter -- "Static SPA Requests" --> FE_Static
+    IISRouter -- "/api/* Reverse Proxy" --> API_Proc
 
-    API_Container --> MariaDB
-    API_Container --> PrivateVol
-    Secrets -. "DB creds, JWT keys, GEMINI_API_KEY" .-> API_Container
-    API_Container -- "HTTPS" --> Gemini
-    API_Container --> Logs
+    API_Proc --> MariaDB
+    API_Proc --> PrivateFS
+    Secrets -. "DB creds, JWT/OAuth keys, GEMINI_API_KEY" .-> API_Proc
+    API_Proc -- "HTTPS" --> Gemini
+    API_Proc -- "OAuth 2.0" --> OAuth
+    API_Proc --> SMTP
+    API_Proc --> Logs
 ```
 
 ## Deployment & DevOps Notes
-- **Repeatable CI Tests:** Ordinary CI runs use mocked `IAIProvider` responses and seeded test data against an isolated test MariaDB containerâ€”never relying on live Gemini API calls.
-- **Security Hardening:** HTTPS termination, strict firewall rules (MariaDB and private file storage not publicly exposed), log rotation, scheduled database backups, and environment-managed secrets.
-- **IIS Reverse Proxy Option:** Supports hosting on Windows Server 2022 with IIS forwarding `/api/*` traffic to the Node.js Express process while serving the compiled React frontend.
+- **Hosting Target:** Local **Windows Server 2022** home server using **IIS** (`URL Rewrite` + `Application Request Routing`) as the reverse proxy in front of the React static frontend and Node.js Express API.
+- **Automated CI/CD:** GitHub Actions runs lint, type-check, Vitest (unit, service, mocked AI, frontend, and isolated test-MariaDB integration tests), and builds artifacts on GitHub-hosted runners; on merge to `main`, a **self-hosted GitHub Actions runner** on the Windows Server 2022 machine pulls the release, runs `prisma migrate deploy`, updates the IIS static folder, and restarts the Node.js API service cleanly (avoiding exposing SSH/WinRM ports on the home network).
+- **Security Hardening:** Only HTTPS (443) exposed through the router/firewall; MariaDB, Node.js API port, and private resume storage remain strictly local (`localhost` / outside IIS web root); automated daily MariaDB backups and daily log rotation.
 

@@ -29,4 +29,4 @@ Welcome to the official documentation wiki for **CareerPilot AI** — a portfoli
 - **Database & ORM:** MariaDB + Prisma
 - **AI Integration:** Google Gemini API via server-side `IAIProvider` *(no local AI runtime or vector DB for MVP)*
 - **Authentication:** Email/Password + Pluggable Google & GitHub OAuth 2.0 (JWT + rotating refresh tokens)
-- **Testing & Delivery:** Vitest, OpenAPI/Swagger, Docker, GitHub Actions (Cloud or Windows Server 2022 + IIS)
+- **Testing & Delivery:** Vitest, OpenAPI/Swagger, Docker (dev/CI), GitHub Actions CI/CD, hosted on **Windows Server 2022 (local home server) + IIS Reverse Proxy**
